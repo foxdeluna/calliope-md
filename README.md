@@ -84,7 +84,7 @@ code --install-extension calliope-md-0.4.3.vsix
 | `calliope.renderBlockquotes` | `true` | Render blockquotes with left border |
 | `calliope.renderHorizontalRules` | `true` | Render horizontal rules as separators |
 | `calliope.renderCodeBlocks` | `true` | Style fenced code block delimiters |
-| `calliope.renderImages` | `true` | Render inline image previews |
+| `calliope.renderImages` | `false` | Render inline image previews |
 | `calliope.renderLists` | `true` | Render list markers with bullet styling |
 | `calliope.renderMetadata` | `true` | Dim YAML frontmatter blocks |
 | `calliope.renderMermaidDiagrams` | `false` | **[EXPERIMENTAL]** Render mermaid diagrams inline |
@@ -107,6 +107,20 @@ code --install-extension calliope-md-0.4.3.vsix
 ## Requirements
 
 - VS Code 1.96.0 or later (April 2025+)
+
+## Local-Only Reproducible Install Profile
+
+For local builds with deterministic dependency resolution, use lockfile-based installs:
+
+```bash
+npm run install:reproducible
+```
+
+For the strictest profile (no lifecycle scripts, no optional dependencies):
+
+```bash
+npm run install:reproducible:strict
+```
 
 ## Philosophy
 

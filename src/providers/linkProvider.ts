@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getParsedDocument } from '../parser/parseCache';
+import { parseAllowedExternalUri } from '../security/uriPolicy';
 
 export class MarkdownLinkProvider implements vscode.DocumentLinkProvider {
   provideDocumentLinks(
@@ -18,14 +19,14 @@ export class MarkdownLinkProvider implements vscode.DocumentLinkProvider {
         link.textRange.end.column - 1
       );
 
-      try {
-        const uri = vscode.Uri.parse(link.url);
-        const docLink = new vscode.DocumentLink(range, uri);
-        docLink.tooltip = link.url;
-        links.push(docLink);
-      } catch {
-        // Invalid URL, skip
+      const uri = parseAllowedExternalUri(link.url);
+      if (!uri) {
+        continue;
       }
+
+      const docLink = new vscode.DocumentLink(range, uri);
+      docLink.tooltip = link.url;
+      links.push(docLink);
     }
 
     return links;

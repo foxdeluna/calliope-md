@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Local-only tooling cleanup** — Removed `vsce` packaging/publishing scripts and replaced the `Makefile` with build/test-focused local targets plus reproducible install profiles (`npm ci --ignore-scripts`, optional strict mode)
+- **Image rendering default off** — `calliope.renderImages` now defaults to `false` for safer local-first behavior
+
+### Security
+
+- **URL scheme hardening for links** — Link activation and hover URL display now allow only `http`, `https`, and `mailto` targets
+- **Safer link hover rendering** — Link hover no longer uses trusted clickable markdown; it now shows the resolved target as plain code text
+- **Image URL hardening** — Image resolution rejects explicit non-file URI schemes (`command:`, `vscode:`, `data:`, etc.); only local file paths plus `http(s)` are accepted
+
 ## [0.8.4] - 2026-05-20
 
 ### Changed

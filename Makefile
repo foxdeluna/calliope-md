@@ -1,3 +1,56 @@
+.PHONY: all install install-reproducible install-reproducible-strict build watch clean run lint help
+
+# Default target
+all: build
+
+# Install dependencies (lockfile-aware)
+install:
+	npm ci
+
+# Reproducible install profile (no lifecycle scripts)
+install-reproducible:
+	npm ci --ignore-scripts
+
+# Strict reproducible profile (no lifecycle scripts, no optional deps)
+install-reproducible-strict:
+	npm ci --ignore-scripts --omit=optional
+
+# Build the extension
+build:
+	npm run compile
+
+# Watch mode for development
+watch:
+	npm run watch
+
+# Run extension in VS Code (opens new window)
+run:
+	code --extensionDevelopmentPath="$(PWD)"
+
+# Lint/type-check TypeScript files
+lint:
+	@if command -v npx >/dev/null 2>&1; then \
+		npx tsc --noEmit; \
+	else \
+		echo "npx not found"; \
+	fi
+
+# Clean build artifacts
+clean:
+	rm -rf out/
+	rm -rf node_modules/
+
+help:
+	@echo "Calliope local build commands"
+	@echo ""
+	@echo "  make install                     - Install from lockfile (npm ci)"
+	@echo "  make install-reproducible        - npm ci --ignore-scripts"
+	@echo "  make install-reproducible-strict - npm ci --ignore-scripts --omit=optional"
+	@echo "  make build                       - Compile TypeScript"
+	@echo "  make watch                       - Watch mode for development"
+	@echo "  make run                         - Launch VS Code with extension"
+	@echo "  make lint                        - Type-check without emitting"
+	@echo "  make clean                       - Remove build artifacts and dependencies"
 .PHONY: all build watch clean package install icon publish publish-ovsx publish-all help bump-patch bump-minor bump-major
 
 # Default target
