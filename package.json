@@ -121,7 +121,7 @@
         },
         "calliope.renderImages": {
           "type": "boolean",
-          "default": true,
+          "default": false,
           "description": "Render inline image previews"
         },
         "calliope.renderLists": {
@@ -171,7 +171,8 @@
     "compile": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node",
     "compile:parser": "esbuild src/parser/markdownParser.ts --bundle --outfile=out/parser/markdownParser.js --format=cjs --platform=node",
     "watch": "npm run compile -- --watch",
-    "package": "vsce package",
+    "install:reproducible": "npm ci --ignore-scripts",
+    "install:reproducible:strict": "npm ci --ignore-scripts --omit=optional",
     "pretest": "npm run compile && npm run compile:parser",
     "test": "mocha 'test/**/*.test.js' --exit"
   },
@@ -180,7 +181,6 @@
     "@types/node": "^20.0.0",
     "@types/sinon": "^10.0.6",
     "@types/vscode": "^1.96.0",
-    "@vscode/vsce": "^3.9.1",
     "esbuild": "^0.20.0",
     "mocha": "^11.7.5",
     "mock-require": "^3.0.0",

@@ -2,10 +2,15 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import type { ImageElement } from '../../parser/types';
 import type { DecorationTypes } from '../decorationTypes';
+import { hasExplicitUriScheme, parseAllowedExternalUri } from '../../security/uriPolicy';
 export interface ImageDecorations {
   imagePreview: vscode.DecorationOptions[];
   syntaxHidden: vscode.DecorationOptions[];
   syntaxGhost: vscode.DecorationOptions[];
+}
+
+function escapeMarkdown(value: string): string {
+  return value.replace(/[\\`*_{}[\]()#+.!|-]/g, '\\$&');
 }
 
 export function createImageDecorations(
@@ -33,6 +38,10 @@ export function createImageDecorations(
 
     // Create preview decoration with image — syntax always stays visible
     if (imageUri) {
+      const hoverMessage = new vscode.MarkdownString();
+      hoverMessage.appendMarkdown('**Image target**\n\n');
+      hoverMessage.appendCodeblock(imageUri.toString(), 'text');
+
       const previewDecoration: vscode.DecorationOptions = {
         range: syntaxRange,
         renderOptions: {
@@ -42,7 +51,7 @@ export function createImageDecorations(
             height: 'auto',
           },
         },
-        hoverMessage: new vscode.MarkdownString(`![${image.alt}](${image.url})`),
+        hoverMessage,
       };
       result.imagePreview.push(previewDecoration);
     }
@@ -52,24 +61,31 @@ export function createImageDecorations(
 }
 
 function resolveImagePath(url: string, documentUri: vscode.Uri): vscode.Uri | null {
-  // Handle remote URLs
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    try {
-      return vscode.Uri.parse(url);
-    } catch {
-      return null;
-    }
+  const trimmedUrl = url.trim();
+  if (!trimmedUrl) {
+    return null;
   }
 
-  // Handle absolute paths
-  if (path.isAbsolute(url)) {
-    return vscode.Uri.file(url);
+  // Handle absolute paths before scheme checks (important for Windows drive-letter paths).
+  if (path.isAbsolute(trimmedUrl)) {
+    return vscode.Uri.file(trimmedUrl);
+  }
+
+  // Handle remote URLs
+  const remoteUri = parseAllowedExternalUri(trimmedUrl);
+  if (remoteUri && (remoteUri.scheme === 'http' || remoteUri.scheme === 'https')) {
+    return remoteUri;
+  }
+
+  // Reject all non-file URI schemes (e.g. command:, data:, javascript:, vscode:).
+  if (hasExplicitUriScheme(trimmedUrl)) {
+    return null;
   }
 
   // Handle relative paths - resolve relative to document
   try {
     const documentDir = path.dirname(documentUri.fsPath);
-    const absolutePath = path.resolve(documentDir, url);
+    const absolutePath = path.resolve(documentDir, trimmedUrl);
     return vscode.Uri.file(absolutePath);
   } catch {
     return null;
@@ -108,12 +124,12 @@ export class ImageHoverProvider implements vscode.HoverProvider {
         const imageUri = resolveImagePath(url, document.uri);
         if (imageUri) {
           const markdown = new vscode.MarkdownString();
-          markdown.isTrusted = true;
-          markdown.supportHtml = true;
+          markdown.isTrusted = false;
 
           // Show full image in hover
-          markdown.appendMarkdown(`**${alt || 'Image'}**\n\n`);
-          markdown.appendMarkdown(`![${alt}](${imageUri.toString()})`);
+          const safeAlt = escapeMarkdown(alt || 'Image');
+          markdown.appendMarkdown(`**${safeAlt}**\n\n`);
+          markdown.appendMarkdown(`![${safeAlt}](${imageUri.toString()})`);
 
           const range = new vscode.Range(
             position.line,

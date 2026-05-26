@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getParsedDocument } from '../parser/parseCache';
+import { parseAllowedExternalUri } from '../security/uriPolicy';
 
 export class MarkdownHoverProvider implements vscode.HoverProvider {
   provideHover(
@@ -19,9 +20,15 @@ export class MarkdownHoverProvider implements vscode.HoverProvider {
       );
 
       if (textRange.contains(position)) {
+        const uri = parseAllowedExternalUri(link.url);
+        if (!uri) {
+          return null;
+        }
+
         const markdown = new vscode.MarkdownString();
-        markdown.appendMarkdown(`**Link:** [${link.url}](${link.url})`);
-        markdown.isTrusted = true;
+        markdown.appendMarkdown('**Link target**\n\n');
+        markdown.appendCodeblock(uri.toString(), 'text');
+        markdown.isTrusted = false;
 
         return new vscode.Hover(markdown, textRange);
       }
