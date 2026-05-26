@@ -59,7 +59,13 @@ Calliope brings Ulysses-style hybrid WYSIWYG editing to VS Code. Write in Markdo
 ### From VSIX
 
 ```bash
-code --install-extension calliope-md-0.4.3.vsix
+npm run compile
+# Produces out/extension.js (compiled extension bundle), not an installable VSIX
+
+npx --yes @vscode/vsce@3.9.1 package
+# Produces calliope-md-<version>.vsix
+
+code --install-extension ./*.vsix
 ```
 
 ## Commands
